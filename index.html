@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alcyoneus SuperCluster*</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card { 
+            background: rgba(0, 0, 0, 0.8); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+        .glow-plate { transition: all 0.3s ease; }
+        .glow-plate:hover { box-shadow: 0 0 15px rgba(255, 255, 255, 0.8); cursor: pointer; }
+    </style>
+</head>
+<body class="bg-black min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full glass-card rounded-3xl p-8 shadow-[0_0_30px_rgba(255,255,255,0.1)] space-y-8 border border-white">
+        
+        <h1 class="text-3xl font-bold text-white text-center tracking-wider">Alcyoneus SuperCluster*</h1>
+
+        <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-widest">User</h2>
+            <input type="text" id="usernameInput" placeholder="Enter your callsign..." onblur="saveUsername()" class="w-full bg-slate-900 text-white p-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-white outline-none">
+        </div>
+
+        <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-widest">🎂 Birthday Countdown</h2>
+            <div class="flex flex-col gap-2">
+                <input type="date" id="dobInput" class="w-full bg-slate-900 text-white p-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-white outline-none">
+                <button onclick="saveBirthday()" class="w-full bg-white text-black py-3 rounded-xl hover:bg-slate-200 transition font-bold">Set Birthday</button>
+            </div>
+
+            <div id="timerContainer" class="hidden grid grid-cols-4 gap-2 text-center mt-4">
+                <div class="bg-slate-900 border border-slate-700 p-2 rounded-lg glow-plate">
+                    <span id="days" class="block text-xl font-bold text-white">0</span>
+                    <span class="text-[10px] uppercase text-slate-400 font-bold">Days</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 p-2 rounded-lg glow-plate">
+                    <span id="hours" class="block text-xl font-bold text-white">0</span>
+                    <span class="text-[10px] uppercase text-slate-400 font-bold">Hrs</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 p-2 rounded-lg glow-plate">
+                    <span id="minutes" class="block text-xl font-bold text-white">0</span>
+                    <span class="text-[10px] uppercase text-slate-400 font-bold">Min</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 p-2 rounded-lg glow-plate">
+                    <span id="seconds" class="block text-xl font-bold text-white">0</span>
+                    <span class="text-[10px] uppercase text-slate-400 font-bold">Sec</span>
+                </div>
+            </div>
+            <p id="message" class="text-center text-sm text-slate-500"></p>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-widest">♟️ Strategy</h2>
+            <select id="chessSelector" onchange="saveChess()" class="w-full p-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-white outline-none bg-slate-900 text-white">
+                <option value="">Select an opening...</option>
+                <option value="Roy Lopez">Roy Lopez</option>
+                <option value="Scotch Game">Scotch Game</option>
+                <option value="Caro Kann">Caro Kann</option>
+                <option value="French Defense">French Defense</option>
+                <option value="Modern Defense">Modern Defense</option>
+                <option value="Scandinavian Defense">Scandinavian Defense</option>
+                <option value="English">English</option>
+                <option value="Queen's Gambit">Queen's Gambit</option>
+            </select>
+            <div id="selectionResult" class="text-center py-2 px-4 bg-slate-900 border border-white text-white rounded-lg font-medium hidden">
+                Active: <span id="currentSelection"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const saveUsername = () => {
+            const val = document.getElementById('usernameInput').value;
+            localStorage.setItem('username', val);
+        };
+
+        const saveBirthday = () => {
+            const dob = document.getElementById('dobInput').value;
+            if(!dob) return;
+            localStorage.setItem('userDob', dob);
+            document.getElementById('message').innerText = "Timeline locked!";
+            startTimer(dob);
+        };
+
+        const saveChess = () => {
+            const val = document.getElementById('chessSelector').value;
+            localStorage.setItem('favChess', val);
+            updateChessUI();
+        };
+
+        const updateChessUI = () => {
+            const val = localStorage.getItem('favChess');
+            if(val) {
+                document.getElementById('chessSelector').value = val;
+                document.getElementById('currentSelection').innerText = val;
+                document.getElementById('selectionResult').classList.remove('hidden');
+            }
+        };
+
+        let timerInterval;
+        const startTimer = (dobString) => {
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('timerContainer').classList.remove('hidden');
+            
+            const [year, month, day] = dobString.split('-');
+            
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                let nextBday = new Date(now.getFullYear(), month - 1, day);
+                
+                if (nextBday < now) {
+                    nextBday.setFullYear(now.getFullYear() + 1);
+                }
+
+                const diff = nextBday - now;
+                document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('minutes').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('seconds').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+            }, 1000);
+        };
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('username');
+            if(savedUser) document.getElementById('usernameInput').value = savedUser;
+
+            const savedDob = localStorage.getItem('userDob');
+            if(savedDob) {
+                document.getElementById('dobInput').value = savedDob;
+                startTimer(savedDob);
+            }
+            updateChessUI();
+        };
+    </script>
+</body>
+</html>
